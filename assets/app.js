@@ -41,12 +41,12 @@
   function render() {
     var list = P.filter(matches), front = state.rubric === 'all' && !state.q, feed = list;
     [].forEach.call($nav, function (a) { a.classList.toggle('on', (a.getAttribute('data-r') || 'all') === state.rubric); });
-    if (front && list.length > 4) {
+    if (front && list.length > 3) {
       var lp = list.filter(function (p) { return p.c; })[0] || list[0];
       var rest = list.filter(function (p) { return p !== lp; });
-      var side = rest.slice(0, 4);
+      var side = rest.slice(0, 3);
       $lead.innerHTML = '<div class="top-grid">' + lead(lp) + '<aside class="side"><div class="side-h">Також сьогодні в стрічці</div>' + side.map(sitem).join('') + '<div data-ad="side"></div></aside></div>';
-      feed = rest.slice(4);
+      feed = rest.slice(3);
     } else { $lead.innerHTML = ''; }
     $ttl.textContent = state.q ? 'Результати пошуку' : (state.rubric === 'all' ? 'Останні новини' : state.rubric);
     $count.textContent = list.length + ' ' + (list.length === 1 ? 'матеріал' : 'матеріалів');
