@@ -45,14 +45,18 @@
       var lp = list.filter(function (p) { return p.c; })[0] || list[0];
       var rest = list.filter(function (p) { return p !== lp; });
       var side = rest.slice(0, 4);
-      $lead.innerHTML = '<div class="top-grid">' + lead(lp) + '<aside class="side"><div class="side-h">Також сьогодні в стрічці</div>' + side.map(sitem).join('') + '</aside></div>';
+      $lead.innerHTML = '<div class="top-grid">' + lead(lp) + '<aside class="side"><div class="side-h">Також сьогодні в стрічці</div>' + side.map(sitem).join('') + '<div data-ad="side"></div></aside></div>';
       feed = rest.slice(4);
     } else { $lead.innerHTML = ''; }
     $ttl.textContent = state.q ? 'Результати пошуку' : (state.rubric === 'all' ? 'Останні новини' : state.rubric);
     $count.textContent = list.length + ' ' + (list.length === 1 ? 'матеріал' : 'матеріалів');
     var part = feed.slice(0, state.shown);
-    $grid.innerHTML = part.length ? part.map(card).join('') : '<div class="empty">Нічого не знайдено. Спробуйте інший запит.</div>';
+    var cards = part.map(card);
+    if (window.__adFeed) if (cards.length > 6) cards.splice(6, 0, window.__adFeed());
+    $grid.innerHTML = part.length ? cards.join('') : '<div class="empty">Нічого не знайдено. Спробуйте інший запит.</div>';
+    var $cols = document.getElementById('cols'); if ($cols) $cols.style.display = front ? '' : 'none';
     $more.style.display = feed.length > state.shown ? '' : 'none';
+    if (window.adsInit) window.adsInit();
   }
   window.addEventListener('hashchange', function () { readHash(); state.shown = PAGE; render(); window.scrollTo(0, 0); });
   $more.querySelector('button').addEventListener('click', function () { state.shown += PAGE; render(); });
