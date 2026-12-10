@@ -19,11 +19,16 @@
     return '<a class="card" href="' + p.u + '">' + ph(p, true) + '<div class="cb">' + meta(p) + '<h3>' + esc(p.t) + '</h3>' +
       (p.x ? '<p>' + esc(p.x) + '</p>' : '') + '</div></a>';
   }
+  function hero(p) {
+    return '<section class="hero"><div><div class="meta"><b>' + esc(p.r) + '</b><time>' + fmt(p.d) + '</time></div><h1>' + esc(p.t) + '</h1>' +
+      (p.x ? '<p>' + esc(p.x) + '</p>' : '') + '<a class="go" href="' + p.u + '" aria-label="Читати"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a></div>' +
+      '<a class="pic" href="' + p.u + '">' + (p.c ? '<img src="' + p.c + '" alt="">' : '') + '</a></section>';
+  }
   function lead(p) {
     return '<a class="lead" href="' + p.u + '">' + ph(p, true) + meta(p) + '<h2>' + esc(p.t) + '</h2>' + (p.x ? '<p>' + esc(p.x) + '</p>' : '') + '</a>';
   }
   function sitem(p) {
-    return '<a class="sitem" href="' + p.u + '"><div>' + meta(p) + '<h4>' + esc(p.t) + '</h4></div>' + ph(p, false) + '</a>';
+    return '<a class="sitem" href="' + p.u + '">' + ph(p, false) + '<div><h4>' + esc(p.t) + '</h4>' + meta(p) + '</div></a>';
   }
   function matches(p) {
     if (state.rubric !== 'all' && p.r !== state.rubric) return false;
@@ -40,15 +45,19 @@
   }
   function render() {
     var list = P.filter(matches), front = state.rubric === 'all' && !state.q, feed = list;
-    [].forEach.call($nav, function (a) { a.classList.toggle('on', (a.getAttribute('data-r') || 'all') === state.rubric); });
-    if (front && list.length > 3) {
+    [].forEach.call($nav, function (a) { a.classList.toggle('on', ((a.getAttribute('data-r') === '' ? 'all' : a.getAttribute('data-r')) === state.rubric)); });
+    if (front && list.length > 8) {
       var lp = list.filter(function (p) { return p.c; })[0] || list[0];
       var rest = list.filter(function (p) { return p !== lp; });
-      var side = rest.slice(0, 3);
-      $lead.innerHTML = '<div class="top-grid">' + lead(lp) + '<aside class="side"><div class="side-h">Також сьогодні в стрічці</div>' + side.map(sitem).join('') + '<div data-ad="side"></div></aside></div>';
-      feed = rest.slice(3);
+      var withc = rest.filter(function (p) { return p.c; });
+      var act = withc.slice(0, 6);
+      var tod = withc.slice(6, 10);
+      var used = act.concat(tod, [lp]);
+      $lead.innerHTML = hero(lp) + '<div class="two"><section><h2 class="h2">Актуальне</h2><div class="cards3">' + act.map(card).join('') +
+        '</div></section><aside><h2 class="h2 sm">Головне сьогодні</h2><div class="today">' + tod.map(sitem).join('') + '</div><div data-ad="side"></div></aside></div>';
+      feed = list.filter(function (p) { return used.indexOf(p) < 0; });
     } else { $lead.innerHTML = ''; }
-    $ttl.textContent = state.q ? 'Результати пошуку' : (state.rubric === 'all' ? 'Останні новини' : state.rubric);
+    $ttl.textContent = state.q ? 'Результати пошуку' : (state.rubric === 'all' ? 'Усі новини' : state.rubric);
     $count.textContent = list.length + ' ' + (list.length === 1 ? 'матеріал' : 'матеріалів');
     var part = feed.slice(0, state.shown);
     var cards = part.map(card);
@@ -64,3 +73,4 @@
   $q.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { state.q = $q.value.trim(); state.shown = PAGE; render(); }, 150); });
   readHash(); render();
 })();
+

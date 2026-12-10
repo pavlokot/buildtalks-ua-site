@@ -36,3 +36,5 @@ window.ADS=[{"id": "tg-top", "slot": "top", "kind": "house", "theme": "yellow", 
   window.adsInit = init; init();
   window.__adFeed = function () { var b = pick('feed'); return b ? '<div class="card ad ad-feed">' + html(b, 'feed') + '</div>' : ''; };
 })();
+
+(function(){var b=document.getElementById('bg'),m=document.getElementById('menu');if(b&&m)b.addEventListener('click',function(){m.classList.toggle('open');});})();
